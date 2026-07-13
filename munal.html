@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Munal, your practice journal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#4c1d95; --bg-panel:#6d28d9; --bg-panel-2:#7c3aed;
+    --brass:#e879f9; --brass-dim:#c026d3; --teal:#a78bfa; --teal-dim:#7c3aed;
+    --text:#faf5ff; --text-dim:#ddd6fe; --line:#a78bfa; --red:#fda4af;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding-bottom: 120px; }
+  .wrap { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Typography ---------- */
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(30px, 5vw, 46px); }
+  .eyebrow, .lbl, .tag, .section-label, .pill-group-label, .site, .cheat-lbl { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .sub { font-size: 15px; color: var(--text-dim); max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+  /* ---------- Top bar & nav ---------- */
+  .topbar { display: flex; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  .topbar-brand { font-family: 'Fraunces', serif; font-size: 20px; }
+  .fab { position: fixed; bottom: 32px; right: 32px; width: 60px; height: 60px; border-radius: 50%; background: var(--brass); color: var(--bg); font-size: 26px; border: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 40; }
+  .fab:hover { transform: scale(1.06); background: #f0abfc; }
+
+  /* ---------- Hero & stats ---------- */
+  .hero { padding: 52px 24px 34px; text-align: center; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at top, rgba(232,121,249,0.12), transparent 60%); }
+  .stats-row { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 26px; }
+  .stats { display: flex; gap: 36px; }
+  .stat .num { font-family: 'Fraunces', serif; font-size: 30px; color: var(--brass); }
+  .stat .lbl { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
+  /* ---------- Buttons (shared) ---------- */
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn, .icon-btn, .fab { cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; border: none; transition: all .15s ease; }
+  .automation-btn { font-family: 'JetBrains Mono', monospace; background: linear-gradient(135deg, var(--teal-dim), #312e81); color: var(--text); border: 1px solid var(--teal); padding: 10px 20px; border-radius: 20px; font-size: 12px; }
+  .automation-btn:hover { background: var(--teal); color: var(--bg); }
+  .automation-btn.gold { background: linear-gradient(135deg, var(--brass-dim), #581c87); border-color: var(--brass); }
+  .automation-btn.gold:hover { background: var(--brass); color: var(--bg); }
+  .find-btn { width: 100%; padding: 13px; border-radius: 8px; background: var(--brass); color: var(--bg); font-size: 14.5px; margin-top: 10px; }
+
+  /* ---------- Auto-attention banner ---------- */
+  .attention-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(232,121,249,0.12); border: 1px solid var(--brass-dim); border-radius: 10px; padding: 12px 16px; margin: 24px 0 0; font-size: 13px; }
+  .attention-banner b { color: var(--brass); }
+  .attention-banner button { background: none; border: 1px solid var(--brass); color: var(--brass); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .attention-banner button:hover { background: var(--brass); color: var(--bg); }
+
+  /* ---------- Journal sections & cards ---------- */
+  .section { margin-top: 42px; }
+  .section-label { font-size: 12px; color: var(--teal); display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+  .entry-list { display: flex; flex-direction: column; gap: 10px; }
+  .entry-card { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.2s ease; }
+  .entry-card.highlight { border-color: var(--teal); box-shadow: 0 0 12px rgba(167,139,250,0.25); }
+  .entry-card.performance { border-color: var(--brass); box-shadow: 0 0 12px rgba(232,121,249,0.25); }
+  
+  .card-main-row { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .entry-title { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 4px; }
+  .entry-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+
+  .tag { font-size: 10.5px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--text-dim); }
+  .tag.instrument { border-color: var(--teal-dim); color: var(--text); background: var(--bg-panel-2); }
+  .tag.setlist { background: var(--teal-dim); color: var(--text); border-color: var(--teal); }
+  .tag.perf-tag { background: var(--brass-dim); color: #fff; border-color: var(--brass); }
+  .deep-link { font-size: 11px; color: var(--brass); text-decoration: none; padding: 4px 8px; border: 1px solid var(--brass-dim); border-radius: 4px; background: rgba(232,121,249,0.1); }
+  .deep-link:hover { background: var(--brass); color: var(--bg); }
+
+  .score-bar-bg { width: 100px; height: 6px; background: var(--bg-panel-2); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .score-bar-fill { height: 100%; background: var(--brass); transition: width 0.3s ease; }
+  .notes-list { width: 100%; font-size: 12px; color: var(--text-dim); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .note-item { margin-bottom: 4px; display: flex; gap: 8px; }
+  .note-date { color: var(--teal); font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; align-items: center; }
+  .icon-btn { background: var(--bg-panel-2); border: 1px solid var(--line); color: var(--text-dim); border-radius: 7px; padding: 8px 12px; font-size: 12px; }
+  .icon-btn:hover { border-color: var(--brass); color: var(--text); }
+  .icon-btn.done { border-color: var(--teal-dim); color: var(--text); background: var(--teal-dim); }
+  .icon-btn.done:hover { background: var(--teal); color: var(--bg); }
+  .icon-btn.remove { color: var(--red); }
+  .icon-btn.remove:hover { border-color: var(--red); background: rgba(253,164,175,0.14); }
+
+  /* ---------- Add-a-piece view ---------- */
+  .add-wrap { max-width: 640px; padding-top: 36px; }
+  .add-card { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 14px; padding: 30px; }
+  input[type=text], select { background: var(--bg-panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 13px; margin-bottom: 12px; font-size: 14.5px; width: 100%; font-family: 'Inter', sans-serif; }
+  input[type=text]:focus, select:focus { outline: none; border-color: var(--brass); }
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  
+  .instrument-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg-panel-2); color: var(--text-dim); cursor: pointer; }
+  .pill.active { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+
+  .dup-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; background: rgba(232,121,249,0.12); border: 1px solid var(--brass-dim); border-radius: 8px; padding: 10px 13px; font-size: 12.5px; margin-top: 14px; }
+  .dup-banner.show { display: flex; }
+  .dup-banner button { flex-shrink: 0; background: none; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .dup-banner button:hover { background: var(--brass-dim); color: var(--text); }
+
+  /* Result Previews fixed for high font contrast */
+  .result-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; margin-top: 18px; }
+  .result-card { background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 14px; font-size: 12.5px; }
+  .result-card a, .result-card button { display: block; text-align: center; padding: 8px; border-radius: 6px; text-decoration: none; margin-top: 6px; width: 100%; font-weight: 600; }
+  .result-card a { color: #ffffff; background: rgba(232,121,249,0.15); border: 1px solid var(--brass); }
+  .result-card a:hover { background: var(--brass); color: var(--bg); }
+  .result-card button { background: var(--brass); color: var(--bg); border: none; cursor: pointer; }
+  .result-card button:hover { background: #f0abfc; }
+
+  /* ---------- Modals ---------- */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(10,8,4,0.85); display: none; justify-content: center; padding: 20px; overflow-y: auto; z-index: 50; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 640px; padding: 30px; margin-top: 20px; height: fit-content; }
+  .tutorial-steps { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+  .tut-step { background: var(--bg-panel-2); border: 1px solid var(--line); border-left: 4px solid var(--teal); padding: 16px; border-radius: 8px; }
+  .tut-title { font-family: 'JetBrains Mono', monospace; color: var(--teal); font-size: 12px; text-transform: uppercase; margin-bottom: 6px; }
+  .tut-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.5; }
+  .tut-btn { width: 100%; padding: 14px; border-radius: 8px; background: var(--brass); color: var(--bg); font-size: 16px; font-weight: 600; margin-top: 24px; cursor: pointer; border: none; }
+  .tut-btn:hover { background: #f0abfc; }
+
+  /* ---------- Weekly digest ---------- */
+  .digest-banner { background: rgba(167,139,250,0.14); border: 1px solid var(--teal-dim); border-radius: 10px; padding: 12px 16px; margin: 24px 0 0; font-size: 13px; }
+  .digest-title { font-family: 'JetBrains Mono', monospace; color: var(--teal); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .digest-body { color: var(--text); line-height: 1.5; }
+
+  /* ---------- Misc ---------- */
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translate(-50%, 10px); background: var(--teal); color: var(--bg); padding: 12px 20px; border-radius: 8px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 80; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; margin-top: 40px; }
+  .export-link { color: var(--text-dim); font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .credits-link { display:block; margin-top:10px; color:var(--text-dim); font-size:9px; opacity:.65; text-decoration:underline; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="modal-backdrop" id="creditsBackdrop" onclick="if(event.target===this) closeCredits()">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <h3 style="font-family:'Fraunces', serif; font-size:22px; margin-bottom:10px;">Credits</h3>
+    <p style="color:var(--text-dim); font-size:14px;">Credits to Kevin, Dylan and Elaine!</p>
+    <button class="tut-btn" onclick="closeCredits()">Close</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tutorialBackdrop">
+  <div class="modal">
+    <h2 style="font-family:'Fraunces', serif; color:var(--text); font-size: 28px;">Welcome to Munal!</h2>
+    <p style="color:var(--text-dim); margin-top: 8px; line-height: 1.5; font-size: 14px;">Your automated practice journal. Here's how to get the most out of it:</p>
+    <div class="tutorial-steps">
+      <div class="tut-step">
+        <div class="tut-title">1. Add a piece</div>
+        <div class="tut-desc">Type in a title (and artist, if you know it), pick your instrument and difficulty, then hit <b>Search Library</b> to find and save a chart link.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-title">2. Track your readiness</div>
+        <div class="tut-desc">Every time you click <b>Log</b>, your Performance Readiness Score increases. Neglect a piece and the score decays on its own. Speak into <b> Note</b> for hands-free journal entries.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-title">3. Neglect alerts</div>
+        <div class="tut-desc">If a piece's score drops too low it'll show up in a banner at the top, and adding a duplicate title will warn you before you save it.</div>
+      </div>
+    </div>
+    <button class="tut-btn" onclick="closeTutorial()">Let's Play</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmRemoveBackdrop">
+  <div class="modal" style="max-width: 380px;">
+    <h3 style="font-family:'Fraunces', serif; font-size: 19px; margin-bottom: 10px;">Remove this piece?</h3>
+    <p style="color:var(--text-dim); font-size:13.5px; line-height:1.5; margin-bottom:20px;" id="confirmRemoveText"></p>
+    <div style="display:flex; gap:8px;">
+      <button class="tut-btn" style="background:var(--bg-panel-2); color:var(--text); margin-top:0;" onclick="closeConfirmRemove()">Cancel</button>
+      <button class="tut-btn" style="background:var(--red); color:var(--bg); margin-top:0;" id="confirmRemoveBtn">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="journalModalBackdrop">
+  <div class="modal" style="max-width: 440px; position:relative;">
+    <button type="button" onclick="closeLogModal()" title="Cancel" style="position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim); font-size:20px; line-height:1; cursor:pointer;">✕</button>
+    <h3 style="font-family:'Fraunces', serif; font-size: 20px; margin-bottom: 12px;">Log a practice session</h3>
+    <input type="text" id="journalTextInput" placeholder="What did you work on? (optional)">
+    <div style="display: flex; gap: 8px;">
+      <button class="tut-btn" id="btnVoiceMic" style="background: var(--bg-panel-2); color: var(--brass); border: 1px solid var(--brass-dim); margin-top:0;">Say it instead</button>
+      <button class="tut-btn" id="btnSaveJournal" style="margin-top:0;">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar"><div class="topbar-brand">◍ Munal By EDK</div></div>
+
+<div class="view" id="addView">
+  <div class="wrap add-wrap">
+    <div class="add-card">
+      <h2 style="font-family:'Fraunces', serif; margin-bottom:6px;">Add a piece</h2>
+      <p class="sub" style="margin:0 0 20px; text-align:left; max-width:none;">Search a title to find and save a chart link into your journal.</p>
+
+      <div class="input-grid">
+        <input type="text" id="titleInput" placeholder="Song title">
+        <input type="text" id="artistInput" placeholder="Artist (optional)">
+      </div>
+
+      <div class="dup-banner" id="dupBanner">
+        <span id="dupBannerText"></span>
+        <button type="button" onclick="switchView('journal')">View it</button>
+      </div>
+
+      <div class="pill-group-label">Instrument</div>
+      <div class="instrument-pills" id="instPills">
+        <div class="pill active" data-val="guitar">Guitar</div><div class="pill" data-val="bass">Bass</div>
+        <div class="pill" data-val="piano">Piano</div><div class="pill" data-val="ukulele">Ukulele</div>
+        <div class="pill" data-val="violin">Violin</div><div class="pill" data-val="drums">Drums</div>
+      </div>
+
+      <div class="pill-group-label">Difficulty</div>
+      <div class="instrument-pills" id="diffPills">
+        <div class="pill active" data-val="Any">Any</div><div class="pill" data-val="Beginner">Beginner</div>
+        <div class="pill" data-val="Intermediate">Intermediate</div><div class="pill" data-val="Advanced">Advanced</div>
+      </div>
+
+      <button class="btn find-btn" onclick="runSearch()">Search Library</button>
+      <div class="result-cards" id="resultCards"></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="journalView" style="display:none;">
+  <div class="hero">
+    <div class="eyebrow">◍ your practice journal</div>
+    <h1>Munal</h1>
+    <p class="sub">Log the songs you're learning, track your scores, and build automated setlists (once you have enough songs).</p>
+    <div class="stats-row">
+      <div class="stats">
+        <div class="stat"><div class="num" id="statLearning">0</div><div class="lbl">Learning</div></div>
+        <div class="stat"><div class="num" id="statCollection">0</div><div class="lbl">In collection</div></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn automation-btn" id="generateSetlistBtn">Daily Practice Setlist</button>
+        <button class="btn automation-btn gold" id="performanceSetlistBtn">Performance Setlist</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="weeklyDigest"></div>
+    <div id="attentionBanner"></div>
+
+    <div class="section">
+      <div class="section-label">Currently learning <span id="learningCount"></span></div>
+      <div class="entry-list" id="learningList"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Collection <span id="collectionCount"></span></div>
+      <div class="entry-list" id="collectionList"></div>
+    </div>
+
+    <footer>
+      <span class="export-link" onclick="exportCSV()">Export All Data</span>
+      <span class="credits-link" onclick="openCredits()">credits</span>
+    </footer>
+  </div>
+</div>
+
+<button class="fab" id="navFab" onclick="toggleView()" title="View journal">📖</button>
+<div class="toast" id="toast"></div>
+
+<script>
+window.openCredits = () => document.getElementById('creditsBackdrop').classList.add('open');
+window.closeCredits = () => document.getElementById('creditsBackdrop').classList.remove('open');
+
+function escapeHtml(str) {
+  return (str ?? '').toString()
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// sites we link out to per instrument
+const museScore = { site: 'MuseScore', desc: 'Community sheet music', url: q => `https://musescore.com/sheetmusic?text=${q}` };
+const SITES = {
+  guitar:  [{ site: 'Ultimate Guitar', desc: 'Tabs', url: q => `https://www.ultimate-guitar.com/search.php?value=${q}` }, museScore, { site: 'Songsterr', desc: 'Player', url: q => `https://www.songsterr.com/?pattern=${q}` }],
+  piano:   [museScore, { site: 'Musicnotes', desc: 'Licensed sheets', url: q => `https://www.musicnotes.com/search/go?w=${q}` }, { site: 'IMSLP', desc: 'Classical', url: q => `https://imslp.org/index.php?search=${q}` }],
+  bass:    [museScore, { site: 'Songsterr', desc: 'Player', url: q => `https://www.songsterr.com/?pattern=${q}` }],
+  ukulele: [museScore, { site: 'Ukutabs', desc: 'Chords', url: q => `https://ukutabs.com/?s=${q}` }],
+  violin:  [museScore, { site: 'Musicnotes', desc: 'Licensed sheets', url: q => `https://www.musicnotes.com/search/go?w=${q}` }],
+  drums:   [museScore, { site: 'Songsterr', desc: 'Player', url: q => `https://www.songsterr.com/?pattern=${q}` }]
+};
+const NEGLECT_SCORE_THRESHOLD = 40; 
+const PERFORMANCE_READY_SCORE = 80;
+const DECAY_POINTS_PER_DAY = 3; // TODO: maybe make this configurable per instrument
+
+var entries = [];
+let currentSetlistIds = [];
+let currentPerfIds = [];
+let actInst = 'guitar', actDiff = 'Any';
+let activeJournalingId = null;
+
+// scores decay a little each day a piece goes untouched, and if
+// something's fallen too far we make a banner about it
+function checkStaleEntries() {
+    for (const e of entries) {
+      if (!e.lastPracticed) continue;
+      const daysSince = Math.floor((new Date() - new Date(e.lastPracticed)) / 86400000);
+      if (daysSince <= 0) continue;
+      e.readinessScore = Math.max(0, (e.readinessScore || 100) - daysSince * DECAY_POINTS_PER_DAY);
+    }
+
+    const neglected = entries.filter(e => e.status === 'learning' && getScore(e) < NEGLECT_SCORE_THRESHOLD);
+    // console.log('neglected count', neglected.length)
+    const alertEl = document.getElementById('attentionBanner');
+    if (!alertEl) return saveData();
+    if (neglected.length) {
+      const extra = neglected.length - 1;
+      const extraText = extra > 0 ? ` (and ${extra} other piece${extra > 1 ? 's' : ''} could use attention too)` : '';
+      alertEl.innerHTML = `
+        <div class="attention-banner">
+          <span>⚠ <b>${neglected[0].title}</b> hasn't been touched in a while, and its score has dropped${extraText}.</span>
+          <button onclick="openLogModal('${neglected[0].id}')">Log a session</button>
+        </div>`;
+    }
+    saveData();
+}
+
+function loadData() {
+  entries = JSON.parse(localStorage.getItem('munal_entries') || '[]');
+  checkStaleEntries();
+  render();
+  switchView(entries.length ? 'journal' : 'add');
+  if (!localStorage.getItem('munal_tutorial_seen')) {
+    document.getElementById('tutorialBackdrop').classList.add('open');
+  }
+}
+function saveData() { localStorage.setItem('munal_entries', JSON.stringify(entries)); }
+
+window.closeTutorial = () => {
+  localStorage.setItem('munal_tutorial_seen', 'true');
+  document.getElementById('tutorialBackdrop').classList.remove('open');
+};
+
+function getScore(e) {
+  const base = e.status === 'learned' ? 40 : 10;
+  const practicePoints = (e.practiceCount || 0) * 8;
+  let decay = 0;
+  if (e.lastPracticed) {
+    const days = Math.floor((new Date() - new Date(e.lastPracticed)) / 86400000);
+    decay = days * DECAY_POINTS_PER_DAY;
+  }
+  return Math.max(0, Math.min(100, base + practicePoints - decay));
+}
+
+function normalize(s) { return (s || '').trim().toLowerCase(); }
+
+function findDuplicate(title, artist) {
+  const t = normalize(title), a = normalize(artist);
+  if (!t) return null;
+  return entries.find(e => normalize(e.title) === t && (!a || normalize(e.artist) === a)) || null;
+}
+
+function refreshDupBanner() {
+  const title = document.getElementById('titleInput').value;
+  const artist = document.getElementById('artistInput').value;
+  const banner = document.getElementById('dupBanner');
+  const dup = findDuplicate(title, artist);
+  if (dup) {
+    document.getElementById('dupBannerText').innerText =
+      `You already have "${dup.title}" in your ${dup.status === 'learned' ? 'Collection' : 'Learning list'}.`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function renderWeeklyDigest() {
+  const el = document.getElementById('weeklyDigest');
+  if (!entries.length) { el.innerHTML = ''; return; }
+
+  const weekAgoMs = Date.now() - 7 * 86400000;
+  let sessionsThisWeek = 0;
+  const perEntryCount = {};
+  entries.forEach(e => {
+    (e.practiceLog || []).forEach(ts => {
+      if (new Date(ts).getTime() >= weekAgoMs) {
+        sessionsThisWeek++;
+        perEntryCount[e.id] = (perEntryCount[e.id] || 0) + 1;
+      }
+    });
+  });
+
+  let mostPracticed = null;
+  for (const id in perEntryCount) {
+    if (!mostPracticed || perEntryCount[id] > perEntryCount[mostPracticed.id]) {
+      mostPracticed = entries.find(e => e.id === id);
+    }
+  }
+
+  const learning = entries.filter(e => e.status === 'learning');
+  const mostNeglected = learning.length
+    ? learning.reduce((worst, e) => getScore(e) < getScore(worst) ? e : worst)
+    : null;
+  const neglectedIsNotable = mostNeglected && getScore(mostNeglected) < NEGLECT_SCORE_THRESHOLD;
+
+  if (sessionsThisWeek === 0 && !neglectedIsNotable) { el.innerHTML = ''; return; }
+
+  el.innerHTML = `
+    <div class="digest-banner">
+      <div class="digest-title">📊 This week</div>
+      <div class="digest-body">
+        ${sessionsThisWeek} practice session${sessionsThisWeek === 1 ? '' : 's'} logged
+        ${mostPracticed ? ` · most practiced: <b>${escapeHtml(mostPracticed.title)}</b> (${perEntryCount[mostPracticed.id]}×)` : ''}
+        ${neglectedIsNotable ? ` · needs attention: <b>${escapeHtml(mostNeglected.title)}</b> (${getScore(mostNeglected)}/100)` : ''}
+      </div>
+    </div>`;
+}
+
+function render() {
+  const learning = entries.filter(e => e.status === 'learning').sort((a, b) => new Date(b.date) - new Date(a.date));
+  const collection = entries.filter(e => e.status === 'learned').sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  document.getElementById('statLearning').innerText = learning.length;
+  document.getElementById('statCollection').innerText = collection.length;
+  renderWeeklyDigest();
+
+  const cardHTML = (e, isColl) => {
+    const score = getScore(e);
+    const isDaily = currentSetlistIds.includes(e.id);
+    const isPerf = currentPerfIds.includes(e.id);
+    const classNames = ['entry-card', isDaily && 'highlight', isPerf && 'performance'].filter(Boolean).join(' ');
+
+    return `
+      <div class="${classNames}">
+        <div class="card-main-row">
+          <div style="flex:1; min-width:260px;">
+            <div class="entry-title">
+              ${escapeHtml(e.title)}
+              ${isDaily ? '<span class="tag setlist">Today\'s Practice</span>' : ''}
+              ${isPerf ? '<span class="tag perf-tag">Performance Ready</span>' : ''}
+            </div>
+            <div style="font-size:13px; color:var(--text-dim)">${escapeHtml(e.artist) || 'Unknown Artist'}</div>
+            <div class="entry-meta">
+              <span class="tag instrument">${e.instrument}</span>
+              ${e.difficulty && e.difficulty !== 'Any' ? `<span class="tag">${escapeHtml(e.difficulty)}</span>` : ''}
+              <span style="font-size:11px; color:var(--text-dim)">Readiness: ${score}%</span>
+              <div class="score-bar-bg"><div class="score-bar-fill" style="width:${score}%"></div></div>
+              ${e.url ? `<a class="deep-link" href="${e.url}" target="_blank">Open Saved Chart</a>` : ''}
+            </div>
+          </div>
+          <div class="actions-row">
+            <button class="icon-btn done" onclick="openLogModal('${e.id}')">Log</button>
+            <button class="icon-btn" onclick="action('${e.id}', '${isColl ? 'unlearn' : 'learned'}')">${isColl ? 'Unlearn' : 'Learned'}</button>
+            <button class="icon-btn remove" onclick="confirmRemove('${e.id}')">✕</button>
+          </div>
+        </div>
+
+        ${e.notes && e.notes.length ? `
+          <div class="notes-list">
+            ${e.notes.map(n => `<div class="note-item"><span class="note-date">${new Date(n.date).toLocaleDateString()}:</span> <span>"${escapeHtml(n.text)}"</span></div>`).join('')}
+          </div>` : ''}
+      </div>`;
+  };
+
+  const buildList = (list, isColl) => list.length
+    ? list.map(e => cardHTML(e, isColl)).join('')
+    : '<div style="text-align:center; padding:20px; color:var(--text-dim); font-style:italic">List is empty.</div>';
+
+  document.getElementById('learningList').innerHTML = buildList(learning, false);
+  document.getElementById('collectionList').innerHTML = buildList(collection, true);
+}
+
+window.action = (id, type) => {
+  const e = entries.find(x => x.id === id);
+  if (type === 'learned') { e.status = 'learned'; toast('Moved to Collection!'); }
+  if (type === 'unlearn') { e.status = 'learning'; toast('Moved back to Learning!'); }
+  if (type === 'remove') { entries = entries.filter(x => x.id !== id); toast('Removed!'); }
+  saveData(); render();
+};
+
+let pendingRemoveId = null;
+window.confirmRemove = (id) => {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  pendingRemoveId = id;
+  document.getElementById('confirmRemoveText').innerText = `"${e.title}" will be permanently removed from your journal. This can't be undone.`;
+  document.getElementById('confirmRemoveBackdrop').classList.add('open');
+};
+window.closeConfirmRemove = () => {
+  pendingRemoveId = null;
+  document.getElementById('confirmRemoveBackdrop').classList.remove('open');
+};
+document.getElementById('confirmRemoveBtn').onclick = () => {
+  if (pendingRemoveId) action(pendingRemoveId, 'remove');
+  closeConfirmRemove();
+};
+
+// journal / logging modal
+window.openLogModal = (id) => {
+  activeJournalingId = id;
+  document.getElementById('journalTextInput').value = '';
+  document.getElementById('journalModalBackdrop').classList.add('open');
+};
+window.closeLogModal = () => {
+  activeJournalingId = null;
+  document.getElementById('journalModalBackdrop').classList.remove('open');
+};
+
+document.getElementById('btnSaveJournal').onclick = () => {
+  const text = document.getElementById('journalTextInput').value || 'Practiced, no notes';
+  const e = entries.find(x => x.id === activeJournalingId);
+  
+  e.lastPracticed = new Date().toISOString();
+  e.practiceCount = (e.practiceCount || 0) + 1;
+  e.practiceLog = e.practiceLog || [];
+  e.practiceLog.push(e.lastPracticed);
+  
+  e.notes = e.notes || [];
+  e.notes.push({ date: new Date().toISOString(), text });
+  
+  saveData(); render();
+  document.getElementById('journalModalBackdrop').classList.remove('open');
+  toast('Session logged, score updated!');
+};
+
+document.getElementById('btnVoiceMic').onclick = () => {
+  if (!('webkitSpeechRecognition' in window)) return toast("Your browser doesn't support voice input. Try switching to Chrome or Edge!");
+  const rec = new webkitSpeechRecognition();
+  rec.continuous = false; rec.interimResults = false; rec.lang = 'en-US';
+  rec.onstart = () => toast('Listening... say your notes now.');
+  rec.onresult = (e) => {
+    document.getElementById('journalTextInput').value = e.results[0][0].transcript;
+    toast('Got it, transcribed below!');
+  };
+  rec.onerror = (e) => toast('Microphone error: ' + e.error);
+  rec.start();
+};
+
+document.getElementById('generateSetlistBtn').onclick = () => {
+  if (!entries.length) return toast('You gotta add pieces first!');
+  currentPerfIds = [];
+  currentSetlistIds = [...entries]
+    .sort((a, b) => ((b.status === 'learning' ? 50 : 0) - getScore(b)) - ((a.status === 'learning' ? 50 : 0) - getScore(a)))
+    .slice(0, 3)
+    .map(e => e.id);
+  render(); toast('Daily practice setlist ready!');
+};
+
+document.getElementById('performanceSetlistBtn').onclick = () => {
+  currentSetlistIds = [];
+  const ready = entries.filter(e => getScore(e) >= PERFORMANCE_READY_SCORE);
+  if (!ready.length) return toast(`No songs are performance ready yet! Get practicing and get your score up! (Score ${PERFORMANCE_READY_SCORE}+)`);
+  currentPerfIds = ready.map(e => e.id);
+  render(); toast('Showing Performance Ready pieces!');
+};
+
+window.exportCSV = () => {
+  if (!entries.length) return toast('Nothing to export!');
+  const headers = ['Title', 'Artist', 'Instrument', 'Status', 'Practices', 'Score', 'Link', 'Notes'];
+  const rows = entries.map(e => [
+    `"${e.title}"`, `"${e.artist || ''}"`, `"${e.instrument}"`, `"${e.status}"`,
+    e.practiceCount || 0, getScore(e), `"${e.url || ''}"`,
+    `"${(e.notes || []).map(n => n.text).join(' | ')}"`
+  ]);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `munal_backup_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('CSV Exported successfully!');
+};
+
+window.switchView = (view) => {
+  document.getElementById('addView').style.display = view === 'add' ? 'block' : 'none';
+  document.getElementById('journalView').style.display = view === 'journal' ? 'block' : 'none';
+  const fab = document.getElementById('navFab');
+  fab.innerText = view === 'add' ? '📖' : '+';
+  fab.title = view === 'add' ? 'View journal' : 'Add a piece';
+};
+window.toggleView = () => {
+  const onAdd = document.getElementById('addView').style.display !== 'none';
+  switchView(onAdd ? 'journal' : 'add');
+};
+
+const setupPills = (id, onSelect) => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (!e.target.classList.contains('pill')) return;
+    document.querySelectorAll(`#${id} .pill`).forEach(p => p.classList.remove('active'));
+    e.target.classList.add('active');
+    onSelect(e.target.dataset.val);
+  });
+};
+setupPills('instPills', val => actInst = val);
+setupPills('diffPills', val => actDiff = val);
+
+document.getElementById('titleInput').addEventListener('input', refreshDupBanner);
+document.getElementById('artistInput').addEventListener('input', refreshDupBanner);
+
+window.runSearch = () => {
+  const title = document.getElementById('titleInput').value;
+  if (!title) return toast('Enter a title first!');
+  const artist = document.getElementById('artistInput').value;
+  const q = encodeURIComponent(`${title} ${artist}`);
+  const sites = SITES[actInst] || [];
+
+  document.getElementById('resultCards').innerHTML = sites.map((s, i) => `
+    <div class="result-card">
+      <div class="site" style="color:var(--teal)">${escapeHtml(s.site)}</div>
+      <div style="margin-bottom:8px; color:var(--text-dim);">${escapeHtml(s.desc)}</div>
+      <a href="${s.url(q)}" target="_blank">Open Website ↗</a>
+      <button type="button" data-idx="${i}">Save to Journal</button>
+    </div>`).join('');
+
+  document.querySelectorAll('#resultCards button[data-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = sites[Number(btn.dataset.idx)];
+      addEntry(title, s.site, s.url(q));
+    });
+  });
+};
+
+window.addEntry = (title, site, url) => {
+  const entry = {
+    id: Date.now().toString(), title, artist: document.getElementById('artistInput').value,
+    instrument: actInst, difficulty: actDiff, site, url, status: 'learning',
+    date: new Date().toISOString(), practiceCount: 0, notes: []
+  };
+  entries.push(entry);
+  saveData(); render();
+  
+  document.getElementById('titleInput').value = '';
+  document.getElementById('artistInput').value = '';
+  document.getElementById('resultCards').innerHTML = '';
+  document.getElementById('dupBanner').classList.remove('show');
+  
+  switchView('journal');
+  toast('Added to your journal!');
+};
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.innerText = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// old version, keeping around in case the new decay math needs revisiting
+// function calcScore(e){
+//   if(e.status=='learned') return 90
+//   return 10 + (e.practiceCount*8)
+// }
+
+loadData();
+</script>
+</body>
+</html>
